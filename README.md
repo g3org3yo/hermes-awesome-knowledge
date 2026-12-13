@@ -1,5 +1,7 @@
 # Awesome Knowledge for Hermes Agent
 
+[![release](https://img.shields.io/github/v/release/g3org3yo/hermes-awesome-knowledge?label=download)](https://github.com/g3org3yo/hermes-awesome-knowledge/releases/latest)
+
 [![ci](https://github.com/g3org3yo/hermes-awesome-knowledge/actions/workflows/ci.yml/badge.svg)](https://github.com/g3org3yo/hermes-awesome-knowledge/actions/workflows/ci.yml)
 
 A self-contained **Awesome Knowledge Base** for [Hermes Agent](https://hermes-agent.nousresearch.com):
