@@ -9,7 +9,7 @@
 | network | only at bootstrap/update time; queries are fully offline |
 | Hermes Agent | optional — needed only for the three agent tools |
 
-Disk: about 800 MB for the clones and 15 MB for the index with all 24 sources. Use
+Disk: about 800 MB for the clones and 26 MB for the index with all 25 sources. Use
 `python scripts/bootstrap.py --only <id>` to start with a subset.
 
 ## 1. Get the code

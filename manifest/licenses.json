@@ -208,6 +208,15 @@
       "license_file": "LICENSE",
       "license": "MIT",
       "first_line": "Copyright (c) 2014 Tim Green"
+    },
+    {
+      "id": "awesome-design-md",
+      "name": "Awesome DESIGN.md",
+      "url": "https://github.com/VoltAgent/awesome-design-md",
+      "dir": "awesome-design-md",
+      "license_file": "LICENSE",
+      "license": "MIT",
+      "first_line": "MIT License"
     }
   ]
 }

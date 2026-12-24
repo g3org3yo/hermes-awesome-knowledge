@@ -5,7 +5,7 @@
 [![ci](https://github.com/g3org3yo/hermes-awesome-knowledge/actions/workflows/ci.yml/badge.svg)](https://github.com/g3org3yo/hermes-awesome-knowledge/actions/workflows/ci.yml)
 
 A self-contained **Awesome Knowledge Base** for [Hermes Agent](https://hermes-agent.nousresearch.com):
-24 curated GitHub `awesome-*` lists, cloned as upstream data and parsed deterministically into
+25 curated GitHub `awesome-*` lists, cloned as upstream data and parsed deterministically into
 SQLite/FTS5, exposed to the agent as three routing tools.
 
 The point is *routing*, not answering: given "python pdf library", the agent gets back **which
@@ -18,8 +18,8 @@ awesome_section  print one indexed section, bounded by a character budget
 awesome_status   repositories, entry counts, last update, per-repo errors
 ```
 
-Current corpus: **24 lists · 101 indexed documents · 20,937 resources · 3,186 sections**,
-rebuilt from scratch in about 4 seconds.
+Current corpus: **25 lists · 229 indexed documents · 34,595 resources · 8,010 sections**,
+rebuilt from scratch in about 5 seconds.
 
 ## What it indexes
 
@@ -28,7 +28,8 @@ rebuilt from scratch in about 4 seconds.
 `awesome-design-patterns`, `awesome-android-ui`, `awesome-for-beginners`, `awesome-hacking`,
 `the-book-of-secret-knowledge`, `github-cheat-sheet`, `build-your-own-x`, `awesome-llm-apps`,
 `awesome-malware-analysis`, `awesome-web-security`, `awesome-threat-intelligence`,
-`awesome-public-datasets`, `awesome-software-architecture`, `awesome-algorithms`.
+`awesome-public-datasets`, `awesome-software-architecture`, `awesome-algorithms`,
+`awesome-design-md`.
 
 The full list with ids, URLs, domains and licenses is in `manifest/repositories.json` and
 `THIRD_PARTY_NOTICES.md`.
@@ -101,7 +102,7 @@ __init__.py                  thin adapter: tools -> engine, with safe "not provi
 bin/awesome.py               the engine: parse, index, search, section, status, update, rebuild, selftest
 bin/enrich.py                optional LLM enrichment (never required)
 aliases.json                 deterministic query aliases (loaded from the KB root by the engine)
-manifest/repositories.json   the canonical source list (24 entries, portable {{RAW_ROOT}} paths)
+manifest/repositories.json   the canonical source list (25 entries, portable {{RAW_ROOT}} paths)
 manifest/licenses.json       upstream license snapshot used to build THIRD_PARTY_NOTICES.md
 scripts/bootstrap.py         provision + configure + index + selftest
 scripts/update.py            deterministic incremental update

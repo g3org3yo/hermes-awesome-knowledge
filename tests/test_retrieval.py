@@ -78,13 +78,13 @@ class RetrievalTest(unittest.TestCase):
         self.assertTrue(found["ok"], found["reason"])
         sec = found["sections"][0]
         self.assertLess(sec["lines"], 0.9 * sec["total_lines"])
-        self.assertNotEqual(sec["heading"].lower(), "awesome software and architectural design patterns")
+        self.assertNotEqual(sec["heading"].lower(), "awesome agentic software and architectural design patterns")
         self.assertLessEqual(len(sec["text"]), 2000 + 200)
 
     def test_section_document_title_is_rejected(self):
         """The README H1 spans the whole file: it must not be returned as a section."""
         found = self.aw.select_section(self.conn, self.cfg, "awesome-design-patterns",
-                                       "awesome software and architectural design patterns",
+                                       "awesome agentic software and architectural design patterns",
                                        max_chars=6000)
         self.assertFalse(found["ok"])
         self.assertIn("not a bounded section", found["reason"])
@@ -120,10 +120,13 @@ class RetrievalTest(unittest.TestCase):
                         f"no well-known Go framework in top hits: {names}")
 
     def test_generic_tokens_do_not_decide_section(self):
-        # 4 == the per-repository cap: the top hits must all come from the routed repository and
-        # must not be the catch-all "Other" heading that generic tokens used to select.
+        # 4 == the per-repository cap: the top hits must come from the routed repository (or a
+        # legitimately router-matched design corpus) and must not be the catch-all "Other"
+        # heading that generic tokens used to select.
         res = self.search("android UI components", limit=4)["results"]
-        self.assertEqual({h["repo_id"] for h in res}, {"awesome-android-ui"})
+        repos = {h["repo_id"] for h in res}
+        self.assertTrue(repos <= {"awesome-android-ui", "awesome-design-md"}, f"unexpected repos: {repos}")
+        self.assertIn("awesome-android-ui", repos)
         self.assertNotEqual(res[0]["section"].lower(), "other",
                             "catch-all section won the ranking")
         self.assertIn("components", self.aw.GENERIC_TOKENS)

@@ -47,7 +47,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-SCHEMA_VERSION = 12
+SCHEMA_VERSION = 14
 KB_ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = KB_ROOT / "config.json"
 DB_PATH = KB_ROOT / "index.db"
@@ -227,7 +227,7 @@ def resolve_url(base_repo_url: str, base_file: str, url: str) -> str:
 
 
 def parse_markdown(path: Path, repo_url: str, rel_path: str, code_blocks: bool = False,
-                   text: str | None = None) -> tuple[list[Section], list[Entry]]:
+                   text: str | None = None, linkless: bool = False) -> tuple[list[Section], list[Entry]]:
     """Deterministic parse: heading stack -> sections, list/table rows -> entries.
 
     Setext headings (``Title`` over ``====``) are supported because some lists use them.
@@ -348,7 +348,19 @@ def parse_markdown(path: Path, repo_url: str, rel_path: str, code_blocks: bool =
             text = lm.group(1)
         elif BLOCKQUOTE_RE.match(line) and LINK_RE.search(line):
             text = BLOCKQUOTE_RE.match(line).group(1)
-        if not text or not LINK_RE.search(text):
+        if not text:
+            continue
+        if not LINK_RE.search(text):
+            # linkless mode (spec documents such as DESIGN.md token files): every list item
+            # becomes an entry pointing at its own line, so sections stay browsable
+            if linkless:
+                cleaned, ltags = clean_inline(text)
+                if cleaned and len(cleaned) > 2:
+                    head = re.split(r"\s[—–]\s|\s-\s|:\s", cleaned, maxsplit=1)[0].strip()
+                    entries.append(Entry(name=(head or cleaned)[:160],
+                                         url=f"{repo_url}/blob/HEAD/{rel_path}#L{i}",
+                                         description=cleaned[:600],
+                                         tags=ltags[:8], line=i))
             continue
 
         first = LINK_RE.search(text)
@@ -622,7 +634,7 @@ def index_repo(conn: sqlite3.Connection, repo: dict, *, force: bool = False,
     keep = set()
     for path in files:
         rel = path.relative_to(rpath).as_posix()
-        if not should_index_file(path):
+        if not should_index_file(path, **repo.get("index_overrides", {})):
             continue
         keep.add(rel)
         if only_files is not None and rel not in only_files and not force:
@@ -637,7 +649,8 @@ def index_repo(conn: sqlite3.Connection, repo: dict, *, force: bool = False,
             stats["files_skipped"] += 1
             continue
         sections, entries = parse_markdown(path, repo["url"].rstrip("/").removesuffix(".git"), rel,
-                                            code_blocks=bool(repo.get("code_blocks")), text=text)
+                                            code_blocks=bool(repo.get("code_blocks")), text=text,
+                                            linkless=bool(repo.get("linkless_entries")))
         if not entries:
             stats["files_skipped"] += 1
             continue
@@ -1361,7 +1374,22 @@ def search(conn: sqlite3.Connection, cfg: dict, query: str, *, limit: int = 8,
     # score first: a strong match in a weakly-routed repository must beat a weak match in the
     # top-routed one; repo_rank stays visible as a tie-breaker and routing evidence.
     results.sort(key=lambda x: (-x["score"], x["repo_rank"], x["entry"]))
+    all_results = results
     results = results[:limit]
+    # the guaranteed slots must survive truncation: if a router-top repository with a real
+    # router signal has no row in the truncated page, swap its best row in for the weakest
+    # one (documented contract). Repositories that only reached repo_order via hit scores
+    # (zero router boost) are not forced — they compete like everyone else.
+    present = {r["repo_id"] for r in results}
+    for rid in repo_order[:3]:
+        if rid in present or repo_boost.get(rid, 0.0) <= 0.0 or len(results) < limit:
+            continue
+        best = next((r for r in all_results if r["repo_id"] == rid), None)
+        if best is not None:
+            weakest = min(range(len(results)), key=lambda i: (results[i]["score"], -results[i]["repo_rank"]))
+            results[weakest] = best
+            present.add(rid)
+    results.sort(key=lambda x: (-x["score"], x["repo_rank"], x["entry"]))
 
     routes: dict[tuple[str, str], dict] = {}
     for item in results:
@@ -1528,9 +1556,9 @@ def render_index_md(registry: dict, cfg: dict) -> str:
         "## How to use it",
         "",
         "```",
-        "python F:/Projects/Hermes/knowledge/awesome/bin/awesome.py search \"python pdf\" --limit 8",
-        f"python F:/Projects/Hermes/knowledge/awesome/bin/awesome.py section {example_repo} {example_slug}",
-        "python F:/Projects/Hermes/knowledge/awesome/bin/awesome.py status",
+        f"python {KB_ROOT.as_posix()}/bin/awesome.py search \"python pdf\" --limit 8",
+        f"python {KB_ROOT.as_posix()}/bin/awesome.py section {example_repo} {example_slug}",
+        f"python {KB_ROOT.as_posix()}/bin/awesome.py status",
         "```",
         "",
         "1. Search first — it returns ranked **routes** (repository → section) plus individual hits.",
@@ -1809,6 +1837,12 @@ def cmd_index(cfg: dict, *, full: bool = False, maintain: bool = False, only: st
     conn.close()
     if full:
         try:
+            # a WAL-mode swap must not inherit the previous generation's -wal/-shm files,
+            # or SQLite applies a stale write-ahead log to the new database (malformed image)
+            for suffix in ("-wal", "-shm"):
+                stale = DB_PATH.with_name(DB_PATH.name + suffix)
+                if stale.exists():
+                    stale.unlink()
             os.replace(target, DB_PATH)
         except OSError as exc:
             log(f"rebuild swap failed, keeping previous index: {exc}")

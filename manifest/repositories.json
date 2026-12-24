@@ -659,6 +659,38 @@
         "computer-science"
       ],
       "dir": "awesome-algorithms"
+    },
+    {
+      "id": "awesome-design-md",
+      "name": "Awesome DESIGN.md",
+      "url": "https://github.com/VoltAgent/awesome-design-md",
+      "path": "{{RAW_ROOT}}/awesome-design-md",
+      "domain": "Design systems / UI",
+      "language": "Markdown",
+      "description": "DESIGN.md files extracted from real websites: per-brand design tokens (colors, typography, components, layout) in Google Stitch format, ready for AI agents to generate consistent UI.",
+      "seed_keywords": [
+        "design.md",
+        "design system",
+        "ui",
+        "brand",
+        "tokens",
+        "typography",
+        "color palette"
+      ],
+      "source_type": "design-systems",
+      "tags": [
+        "design",
+        "ui",
+        "design-tokens",
+        "brand",
+        "frontend"
+      ],
+      "dir": "awesome-design-md",
+      "index_overrides": {
+        "min_links": 0,
+        "min_entries": 0
+      },
+      "linkless_entries": true
     }
   ]
 }

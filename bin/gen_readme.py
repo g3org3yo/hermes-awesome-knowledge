@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
-"""Generate F:\\Projects\\Knowledge\\README.md — the navigation page for the Knowledge root.
+"""Generate the Knowledge-root README.md — the navigation page for the raw clones root.
 
 The table is built from the live manifest + git state, never hand-copied, so it cannot drift
 from config.json. Upstream README text is never copied into this page.
+Paths resolve from the script location (KB = <engine>/..) or $KNOWLEDGE_ROOT for the clones root.
 """
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 from collections import defaultdict
 from pathlib import Path
 
-KB = Path(r"F:/Projects/Hermes/knowledge/awesome")
-ROOT = Path(r"F:/Projects/Knowledge")
+KB = Path(os.environ.get("AWESOME_KB_HOME", str(Path(__file__).resolve().parent.parent)))
+ROOT = Path(os.environ.get("KNOWLEDGE_ROOT", str(KB.parents[2] / "Knowledge")))
 cfg = json.loads((KB / "config.json").read_text(encoding="utf-8"))
 def git_state(path: Path) -> dict:
     if not (path / ".git").exists():
@@ -74,11 +76,11 @@ add("")
 add("| Piece | Path | Role |")
 add("|---|---|---|")
 add("| Checkouts | `awesome/<repo>/` (this folder) | One upstream Git checkout per source (depth 1), own README and LICENSE |")
-add("| Engine | `F:/Projects/Hermes/knowledge/awesome/bin/awesome.py` | Deterministic parser + indexer + search (no LLM, no network at query time) |")
-add("| Manifest | `F:/Projects/Hermes/knowledge/awesome/config.json` | **Canonical source registry** — id, name, url, path, domain, description, seed keywords, source type, tags |")
-add("| Generated registry | `F:/Projects/Hermes/knowledge/awesome/registry.json` | Per-repository counters and timestamps, rewritten on every rebuild |")
-add("| Query aliases | `F:/Projects/Hermes/knowledge/awesome/aliases.json` | Small vocabulary correction layer (tokens/drop/repo prior) |")
-add("| Database | `F:/Projects/Hermes/knowledge/awesome/index.db` | SQLite + FTS5, rebuilt atomically |")
+add(f"| Engine | `{KB.as_posix()}/bin/awesome.py` | Deterministic parser + indexer + search (no LLM, no network at query time) |")
+add(f"| Manifest | `{KB.as_posix()}/config.json` | **Canonical source registry** — id, name, url, path, domain, description, seed keywords, source type, tags |")
+add(f"| Generated registry | `{KB.as_posix()}/registry.json` | Per-repository counters and timestamps, rewritten on every rebuild |")
+add(f"| Query aliases | `{KB.as_posix()}/aliases.json` | Small vocabulary correction layer (tokens/drop/repo prior) |")
+add(f"| Database | `{KB.as_posix()}/index.db` | SQLite + FTS5, rebuilt atomically |")
 add("| Hermes tool | `plugins/awesome_kb` | `awesome_search`, `awesome_section`, `awesome_status` |")
 add("| Automation | `scripts/awesome_kb_weekly.py` | Cron, Monday 06:00 — sync, incremental reindex, report |")
 add("")

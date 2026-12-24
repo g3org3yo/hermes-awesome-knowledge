@@ -2,6 +2,22 @@
 
 SemVer for the plugin/engine, CalVer for data snapshots (`kb-YYYY.MM.DD` tags).
 
+## 1.2.0 — 2026-12-24
+
+- **Data:** added `VoltAgent/awesome-design-md` as the 25th source (134 DESIGN.md specs +
+  README). New per-repo config knobs make spec-style corpora indexable: `index_overrides`
+  (relax `min_links`/`min_entries` file selection) and `linkless_entries` (index bullet items
+  without links, anchored to `{repo}/blob/HEAD/{path}#L<n>`). Corpus is now 25 lists ·
+  229 documents · 34,595 entries · 8,010 sections.
+- **Fix:** full rebuilds no longer inherit the previous generation's `-wal`/`-shm` files across
+  the atomic `index.db` swap — SQLite used to apply a stale write-ahead log to the new database
+  ("database disk image is malformed").
+- **Fix:** guaranteed router slots now survive result truncation: a router-top repository with a
+  real router boost that has no row in the truncated page swaps its best row in for the weakest
+  one. Repositories that only reached the top-3 via hit scores (zero boost) are not forced.
+- **Tests:** retrieval suite updated for the renamed `awesome-design-patterns` H1 ("Agentic")
+  and for `awesome-design-md` legitimately competing on "android UI components".
+
 ## 1.1.4 — 2026-11-07
 
 - **Docs:** `THIRD_PARTY_NOTICES.md` still described `data/raw/` as the clone location. It now says

@@ -30,6 +30,7 @@ each clone keeps its own license file, and the retrieval tools return that conte
 | `book-of-secret-knowledge` | [The Book of Secret Knowledge](https://github.com/trimstray/the-book-of-secret-knowledge) | MIT | `LICENSE.md` | `$RAW_ROOT/the-book-of-secret-knowledge` |
 | `build-your-own-x` | [Build Your Own X](https://github.com/codecrafters-io/build-your-own-x) | NO LICENSE | — | `$RAW_ROOT/build-your-own-x` |
 | `github-cheat-sheet` | [GitHub Cheat Sheet](https://github.com/tiimgreen/github-cheat-sheet) | MIT | `LICENSE` | `$RAW_ROOT/github-cheat-sheet` |
+| `awesome-design-md` | [Awesome DESIGN.md](https://github.com/VoltAgent/awesome-design-md) | MIT | `LICENSE` | `$RAW_ROOT/awesome-design-md` |
 
 The engine (`bin/awesome.py`), the plugin adapter (`__init__.py`), the provisioning and
 update scripts and the tests are original work, licensed MIT (see `LICENSE`).
